@@ -40,8 +40,8 @@ export function AnalyticsHungerSatietyBlock({
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="label" interval="preserveStartEnd" />
               <YAxis domain={[0, 10]} />
-              <Tooltip />
-              <Legend />
+              <Tooltip itemSorter={() => 0} />
+              <Legend itemSorter={null} />
               <Line type="monotone" dataKey="avgHunger" name="Голод до" stroke="#f59e0b" connectNulls dot={{ r: 2 }} />
               <Line
                 type="monotone"

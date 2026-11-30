@@ -50,8 +50,8 @@ export function AnalyticsMealGapsBlock({ chartData, insights }: AnalyticsMealGap
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="label" interval="preserveStartEnd" />
                 <YAxis domain={[0, 24]} />
-                <Tooltip />
-                <Legend />
+                <Tooltip itemSorter={() => 0} />
+                <Legend itemSorter={null} />
                 <Line
                   type="monotone"
                   dataKey="firstMealDecimal"
