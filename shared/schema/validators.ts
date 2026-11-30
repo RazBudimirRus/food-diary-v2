@@ -10,7 +10,7 @@ export const registerSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8, "Минимум 8 символов"),
   displayName: z.string().min(1).max(64).optional(),
-  pdConsent: z.literal(true, { errorMap: () => ({ message: "Необходимо согласие на обработку персональных данных" }) }),
+  pdConsent: z.literal(true, { error: "Необходимо согласие на обработку персональных данных" }),
 });
 
 export const loginSchema = z.object({
