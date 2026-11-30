@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMealSchema, updateMealSchema } from "../../shared/schema";
+import { addMealSchema, registerSchema, updateMealSchema } from "../../shared/schema";
 
 describe("meal schemas", () => {
   it("accepts a valid meal creation payload", () => {
@@ -43,5 +43,20 @@ describe("meal schemas", () => {
     });
 
     expect(parsed.success).toBe(true);
+  });
+});
+
+describe("register schema", () => {
+  it("rejects a missing personal data consent with the Russian message", () => {
+    const parsed = registerSchema.safeParse({
+      username: "new_user",
+      email: "user@example.com",
+      password: "password123",
+      pdConsent: false,
+    });
+
+    expect(parsed.success).toBe(false);
+    expect(parsed.error?.issues[0]?.path).toEqual(["pdConsent"]);
+    expect(parsed.error?.issues[0]?.message).toBe("Необходимо согласие на обработку персональных данных");
   });
 });

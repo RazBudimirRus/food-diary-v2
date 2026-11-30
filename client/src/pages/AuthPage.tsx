@@ -104,7 +104,7 @@ export default function AuthPage() {
       password2: rPassword2,
     });
     if (result.success) return {} as Record<string, string>;
-    return Object.fromEntries(result.error.errors.map((e) => [e.path[0] as string, e.message]));
+    return Object.fromEntries(result.error.issues.map((e) => [e.path[0] as string, e.message]));
   }, [rUsername, rEmail, rPassword, rPassword2]);
 
   function rBlur(field: string) {
