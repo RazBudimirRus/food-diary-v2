@@ -39,8 +39,8 @@ export function AnalyticsCaloriesBlock({ chartData, insights, mealTypePie }: Ana
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="label" interval="preserveStartEnd" />
               <YAxis />
-              <Tooltip />
-              <Legend />
+              <Tooltip itemSorter={() => 0} />
+              <Legend itemSorter={null} />
               <Bar dataKey="totalCalories" name="Ккал/день" fill="#94a3b8" opacity={0.35} />
               <Line
                 type="monotone"
@@ -69,8 +69,8 @@ export function AnalyticsCaloriesBlock({ chartData, insights, mealTypePie }: Ana
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="label" interval="preserveStartEnd" />
                 <YAxis />
-                <Tooltip />
-                <Legend />
+                <Tooltip itemSorter={() => 0} />
+                <Legend itemSorter={null} />
                 <Bar dataKey="protein" name="Белки" stackId="macros" fill="#16a34a" />
                 <Bar dataKey="fat" name="Жиры" stackId="macros" fill="#f59e0b" />
                 <Bar dataKey="carbs" name="Углеводы" stackId="macros" fill="#3b82f6" />
@@ -86,8 +86,8 @@ export function AnalyticsCaloriesBlock({ chartData, insights, mealTypePie }: Ana
                       <Cell key={entry.name} fill={MEAL_TYPE_COLORS[entry.name as MealType]} />
                     ))}
                   </Pie>
-                  <Tooltip />
-                  <Legend />
+                  <Tooltip itemSorter={() => 0} />
+                  <Legend itemSorter={null} />
                 </PieChart>
               </ResponsiveContainer>
             ) : (

@@ -36,9 +36,13 @@ export function AnalyticsSleepBlock({ chartData, insights }: AnalyticsSleepBlock
               <XAxis dataKey="label" interval="preserveStartEnd" />
               <YAxis domain={[0, 24]} tickFormatter={(v) => `${v}:00`} />
               <Tooltip
-                formatter={(v: number) => `${Math.floor(v)}:${String(Math.round((v % 1) * 60)).padStart(2, "0")}`}
+                itemSorter={() => 0}
+                formatter={(value) => {
+                  const v = Number(value);
+                  return `${Math.floor(v)}:${String(Math.round((v % 1) * 60)).padStart(2, "0")}`;
+                }}
               />
-              <Legend />
+              <Legend itemSorter={null} />
               <Line type="monotone" dataKey="wakeDecimal" name="Подъём" stroke="#16a34a" connectNulls dot={{ r: 2 }} />
               <Line type="monotone" dataKey="sleepDecimal" name="Отбой" stroke="#8b5cf6" connectNulls dot={{ r: 2 }} />
             </LineChart>

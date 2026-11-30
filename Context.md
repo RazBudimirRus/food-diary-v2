@@ -18,7 +18,7 @@
 | Поле                | Значение                                                                                    |
 | ------------------- | ------------------------------------------------------------------------------------------- |
 | Название            | Food Diary V2                                                                               |
-| Текущая версия      | **2.27.0** (`package.json`)                                                                 |
+| Текущая версия      | **2.28.0** (`package.json`)                                                                 |
 | Назначение          | Дневник питания + Excel/PDF-отчёт для врача/нутрициолога                                    |
 | GitHub              | https://github.com/RazBudimirRus/food-diary-v2                                              |
 | Локальная папка     | `APPLICATIONS/PROJECT24_FOODDIARY2` внутри workspace CURSOR                                 |
@@ -114,12 +114,24 @@ PROJECT24_FOODDIARY2/
 
 **Высокий приоритет:**
 
-| ID          | Проблема                                                                                 |
-| ----------- | ---------------------------------------------------------------------------------------- |
-| **PERF-01** | Расчёт КБЖУ 5–15 с — `deepseek-v4-flash` генерирует thinking-блок. UX-блокер             |
-| **BUG-10**  | Не грузятся фото с мобильного телефона (вероятно HEIC/HEIF или MIME). Причина не найдена |
+| ID         | Проблема                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------- |
+| **BUG-10** | Не грузятся фото с мобильного телефона (вероятно HEIC/HEIF или MIME). Причина не найдена |
 
 **Низкий приоритет:** хвост Фазы 29 (`bot/utils/dates.py`), мёртвый Python-бот `bot/`, неиспользуемые npm-зависимости из шаблона Replit.
+
+**Закрыто 2026-08-08 (v2.28.0)** — security hotfix по код-ревью:
+
+- Убраны утечки `passwordHash` / `mfaSecret` из doctor patients, admin `set-role` и `/api/user/export`.
+- IDOR: `assertDoctorAssigned` на notes / plans / notify / photos; ownership на meal notes GET и photo `mealId`.
+- Полный cascade `deleteUser` (photos/S3, catalog, doctor\_\*, push, idempotency, client_errors).
+- Prod error sanitizer (`errorPayload`) в routes middleware.
+- `e2e-test3.db*` убраны из git + расширен `.gitignore`.
+- Тесты: `test/unit/security-hotfix.test.ts` (20 кейсов).
+
+**Закрыто 2026-08-09 (v2.28.1):**
+
+- **PERF-01** — thinking mode у `deepseek-v4-flash` включён по умолчанию и был прямой причиной ожидания 5–15 с. Добавлено `thinking: { type: "disabled" }` + `response_format: { type: "json_object" }` в `server/deepseek.ts`. Откат без пересборки: `DEEPSEEK_THINKING=enabled`. Побочный эффект: в thinking-режиме `temperature` игнорировался, теперь `temperature: 0.1` реально работает. **Замерено на проде: 1826 мс** против 5–15 с, `reasoning_tokens=0`. Контрольное значение — если `reasoning_tokens` в логе `[deepseek] analyze ok` станет ненулевым, задержка вернулась.
 
 **Закрыто 2026-08-07 (v2.27.1)** по итогам диагностики прода:
 
@@ -130,7 +142,7 @@ PROJECT24_FOODDIARY2/
 
 **Не начатые фазы:** 19 (AI-советник), 22 (FatSecret), 25 (GigaChat), 32 (лендинг/digest), 33 (DR, k6, Postgres), 36 (Health-платформы), 7 (WAF), 12/13 (Android + RuStore), 0 (TG-бот), 8 (масштабирование).
 
-**Прод (проверено 2026-08-07):** развёрнута **v2.27.0**. После v2.27.1 прод отстаёт от `main` — нужен деплой (см. ниже про удаление контейнера ClamAV). `/api/health` → `status: ok`, все проверки зелёные (`db: sqlite ok`, `s3: rw ok ~120ms`, `deepseek: configured`). Фронт отдаётся через `nginx/1.24.0` (Ubuntu), то есть используется `docker-compose.prod.yml`. HSTS и CSP на месте. Uptime на момент проверки ~50 ч → контейнер поднят ~2026-08-05 11:08 MSK, то есть сразу после мержа v2.27.0.
+**Прод (проверено 2026-08-09):** развёрнута **v2.28.1** — синхронно с `main`, деплоить нечего. `/api/health` → `status: ok`, `s3: rw ok 29ms` (лёгкий кэшируемый `pingS3()` из v2.27.1 работает). В `docker ps` только `food_diary_api` — контейнер ClamAV удалён, лог больше не засоряется. Расчёт КБЖУ — 1826 мс.
 
 > Версию прода снаружи можно узнать так: взять имя JS-бандла из `curl -sS https://fooddiary.razbudimir.com/`, затем найти в нём строку версии — она вшивается на этапе сборки через `__APP_VERSION__` (см. `vite.config.ts`).
 
@@ -197,6 +209,7 @@ PROJECT24_FOODDIARY2/
 
 | Дата       | Кто          | Что                                                                                                                                                                                                                                                                        |
 | ---------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-08-08 | Cursor Agent | **v2.28.0 security hotfix:** strip secrets, doctor assignment IDOR, delete cascade+S3, prod error sanitizer, untrack e2e DB; тесты security-hotfix                                                                                                                         |
 | 2026-08-07 | Cursor Agent | **Полная перезапись под v2.27.0.** Файл был на v2.1 (данные от 27.06) и описывал архитектуру до Фазы 29. Добавлены: реальная структура репозитория, архитектурные правила, статус проверок, открытые задачи, грабли деплоя. Синхронизирована таблица приоритетов в ROADMAP |
 | 2026-08-05 | Cursor Agent | Phase 29 v2.27.0 влита в main: User/Doctor repos, ApiError везде, `createApp()`, migrations-only DDL                                                                                                                                                                       |
 | 2026-08-04 | Cursor Agent | Phase 29 v2.26.0: `db.ts`, Meal/Day/Session/Catalog/Photo/Audit repos, split Admin/Analytics/MealFields                                                                                                                                                                    |
@@ -211,4 +224,4 @@ PROJECT24_FOODDIARY2/
 
 ---
 
-_Версия Context.md: 3.0 · Соответствует приложению v2.27.0_
+_Версия Context.md: 3.2 · Соответствует приложению v2.28.1_
