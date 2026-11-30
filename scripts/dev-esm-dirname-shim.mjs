@@ -14,6 +14,7 @@
 // throwing. The values are only used for font-path / static-path fallbacks, so
 // pointing them at the repo root (process.cwd()) is harmless in development.
 import path from "node:path";
+import process from "node:process";
 
 if (typeof globalThis.__dirname === "undefined") {
   globalThis.__dirname = process.cwd();
