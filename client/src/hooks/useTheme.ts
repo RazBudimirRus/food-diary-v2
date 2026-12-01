@@ -5,7 +5,7 @@ const STORAGE_KEY = "food-diary-theme";
 
 export function useTheme() {
   const [theme, setThemeState] = useState<Theme>(() => {
-    // Read initial state from <html> class (set by inline script in index.html)
+    // Read initial state from <html> class (set by /theme-init.js in index.html)
     if (typeof document !== "undefined") {
       return document.documentElement.classList.contains("dark") ? "dark" : "light";
     }

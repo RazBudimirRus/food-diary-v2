@@ -31,17 +31,7 @@
     <meta property="og:image" content="/logo-v1.png" />
 
     <!-- ── Dark mode init (no flash) ── -->
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('food-diary-theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (saved === 'dark' || (!saved && prefersDark)) {
-            document.documentElement.classList.add('dark');
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>
